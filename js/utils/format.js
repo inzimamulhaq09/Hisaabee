@@ -1,7 +1,8 @@
-export const formatCurrency = (amount, currency = 'USD') => {
+export const formatCurrency = (amount, currency = null) => {
+    const code = currency || localStorage.getItem('currency') || 'PKR';
     return new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: currency
+        currency: code
     }).format(amount);
 };
 

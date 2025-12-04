@@ -26,7 +26,7 @@ export const dbService = {
                     // Seed Default Account
                     accountsStore.transaction.oncomplete = () => {
                         const accountTransaction = db.transaction('accounts', 'readwrite').objectStore('accounts');
-                        accountTransaction.add({ name: 'Cash', type: 'cash', balance: 0, currency: 'USD' });
+                        accountTransaction.add({ name: 'Cash', type: 'cash', balance: 0, currency: 'PKR' });
                     };
                 }
 
@@ -115,6 +115,9 @@ export const dbService = {
 
     async clearDatabase() {
         return new Promise((resolve, reject) => {
+            if (this.db) {
+                this.db.close();
+            }
             const req = indexedDB.deleteDatabase(DB_NAME);
             req.onsuccess = () => resolve();
             req.onerror = () => reject();

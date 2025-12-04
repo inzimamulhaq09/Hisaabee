@@ -282,6 +282,31 @@ const app = {
                 <h2>Accounts</h2>
                 <button id="add-acc-btn" class="primary-btn" style="width: auto; padding: 0.5rem 1rem;">+ Add</button>
             </div>
+            
+            <div id="add-acc-form-container" class="card hidden">
+                <h3>New Account</h3>
+                <form id="add-acc-form">
+                    <label>Name</label>
+                    <input type="text" name="name" required placeholder="e.g. Bank Alfalah">
+                    
+                    <label>Type</label>
+                    <select name="type">
+                        <option value="cash">Cash</option>
+                        <option value="bank">Bank</option>
+                        <option value="credit">Credit Card</option>
+                        <option value="wallet">Digital Wallet</option>
+                    </select>
+                    
+                    <label>Initial Balance</label>
+                    <input type="number" name="balance" value="0" step="0.01">
+                    
+                    <div class="flex gap-1">
+                        <button type="button" id="cancel-acc-btn" class="primary-btn" style="background: var(--text-secondary);">Cancel</button>
+                        <button type="submit" class="primary-btn">Save</button>
+                    </div>
+                </form>
+            </div>
+
             <div class="flex flex-col gap-1">
                 ${accounts.map(acc => `
                     <div class="card flex justify-between items-center">
@@ -295,12 +320,29 @@ const app = {
             </div>
         `;
 
-        container.querySelector('#add-acc-btn').addEventListener('click', async () => {
-            const name = prompt('Account Name:');
-            if (name) {
-                await dbService.add('accounts', { name, type: 'cash', balance: 0, currency: 'USD' });
-                this.renderAccounts(container);
-            }
+        const formContainer = container.querySelector('#add-acc-form-container');
+
+        container.querySelector('#add-acc-btn').addEventListener('click', () => {
+            formContainer.classList.remove('hidden');
+        });
+
+        container.querySelector('#cancel-acc-btn').addEventListener('click', () => {
+            formContainer.classList.add('hidden');
+        });
+
+        container.querySelector('#add-acc-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            await dbService.add('accounts', {
+                name: data.name,
+                type: data.type,
+                balance: parseFloat(data.balance) || 0,
+                currency: localStorage.getItem('currency') || 'PKR'
+            });
+
+            this.renderAccounts(container);
         });
     },
 
@@ -322,6 +364,20 @@ const app = {
                         <button id="import-btn" class="primary-btn" style="width: auto;">Import</button>
                     </div>
                 </div>
+            </div>
+
+            <div class="card mt-2">
+                <h3>Preferences</h3>
+                <label>Currency</label>
+                <select id="currency-select">
+                    <option value="PKR">PKR (Rs)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="INR">INR (₹)</option>
+                    <option value="AED">AED (Dh)</option>
+                    <option value="SAR">SAR (SR)</option>
+                </select>
             </div>
 
             <div class="card mt-2">
@@ -390,6 +446,16 @@ const app = {
                 installBtn.style.display = 'none';
             });
         }
+
+        // Currency Logic
+        const currencySelect = container.querySelector('#currency-select');
+        currencySelect.value = localStorage.getItem('currency') || 'PKR';
+
+        currencySelect.addEventListener('change', (e) => {
+            localStorage.setItem('currency', e.target.value);
+            alert('Currency updated. Reloading...');
+            window.location.reload();
+        });
     },
 
     // --- LOGIC ---
@@ -402,6 +468,9 @@ const app = {
             date: data.date,
             created: new Date().toISOString()
         };
+
+        // Remove ID if empty to allow auto-increment
+        if (!tx.id) delete tx.id;
 
         // Save Transaction
         await dbService.add('transactions', tx);
