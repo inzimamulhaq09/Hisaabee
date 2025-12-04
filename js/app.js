@@ -190,18 +190,21 @@ const app = {
         }
 
         const accounts = await dbService.getAll('accounts');
-        const categories = await dbService.getAll('categories');
+        const allCategories = await dbService.getAll('categories');
+
+        const currentType = editTx ? editTx.type : 'expense';
+        const filteredCategories = allCategories.filter(c => c.type === currentType);
 
         container.innerHTML = `
             <h2>${editTx ? 'Edit' : 'Add'} Transaction</h2>
             <form id="add-tx-form" class="mt-2">
                 <input type="hidden" name="id" value="${editTx ? editTx.id : ''}">
                 <div class="flex gap-2 mb-1">
-                    <button type="button" class="type-btn primary-btn" data-type="expense" style="opacity: ${editTx && editTx.type === 'expense' ? '1' : '0.5'};">Expense</button>
-                    <button type="button" class="type-btn primary-btn" data-type="income" style="opacity: ${editTx && editTx.type === 'income' ? '1' : '0.5'}; background: var(--success-color);">Income</button>
-                    <button type="button" class="type-btn primary-btn" data-type="transfer" style="opacity: ${editTx && editTx.type === 'transfer' ? '1' : '0.5'}; background: var(--text-secondary);">Transfer</button>
+                    <button type="button" class="type-btn primary-btn" data-type="expense" style="opacity: ${currentType === 'expense' ? '1' : '0.5'};">Expense</button>
+                    <button type="button" class="type-btn primary-btn" data-type="income" style="opacity: ${currentType === 'income' ? '1' : '0.5'}; background: var(--success-color);">Income</button>
+                    <button type="button" class="type-btn primary-btn" data-type="transfer" style="opacity: ${currentType === 'transfer' ? '1' : '0.5'}; background: var(--text-secondary);">Transfer</button>
                 </div>
-                <input type="hidden" name="type" id="tx-type" value="${editTx ? editTx.type : 'expense'}">
+                <input type="hidden" name="type" id="tx-type" value="${currentType}">
 
                 <label>Amount</label>
                 <input type="number" name="amount" required step="0.01" placeholder="0.00" value="${editTx ? editTx.amount : ''}">
@@ -214,17 +217,17 @@ const app = {
                     ${accounts.map(a => `<option value="${a.id}" ${editTx && parseInt(editTx.accountId) === a.id ? 'selected' : ''}>${a.name} (${formatCurrency(a.balance)})</option>`).join('')}
                 </select>
 
-                <div id="transfer-target" class="${editTx && editTx.type === 'transfer' ? '' : 'hidden'}">
+                <div id="transfer-target" class="${currentType === 'transfer' ? '' : 'hidden'}">
                     <label>To Account</label>
                     <select name="toAccountId">
                         ${accounts.map(a => `<option value="${a.id}" ${editTx && parseInt(editTx.toAccountId) === a.id ? 'selected' : ''}>${a.name}</option>`).join('')}
                     </select>
                 </div>
 
-                <div id="category-select" class="${editTx && editTx.type === 'transfer' ? 'hidden' : ''}">
+                <div id="category-select" class="${currentType === 'transfer' ? 'hidden' : ''}">
                     <label>Category</label>
-                    <select name="categoryId">
-                        ${categories.map(c => `<option value="${c.id}" ${editTx && parseInt(editTx.categoryId) === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                    <select name="categoryId" id="category-dropdown">
+                        ${filteredCategories.map(c => `<option value="${c.id}" ${editTx && parseInt(editTx.categoryId) === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
                     </select>
                 </div>
 
@@ -240,6 +243,12 @@ const app = {
         const typeInput = container.querySelector('#tx-type');
         const transferTarget = container.querySelector('#transfer-target');
         const categorySelect = container.querySelector('#category-select');
+        const categoryDropdown = container.querySelector('#category-dropdown');
+
+        const updateCategories = (type) => {
+            const filtered = allCategories.filter(c => c.type === type);
+            categoryDropdown.innerHTML = filtered.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        };
 
         typeBtns.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -255,6 +264,7 @@ const app = {
                 } else {
                     transferTarget.classList.add('hidden');
                     categorySelect.classList.remove('hidden');
+                    updateCategories(type);
                 }
             });
         });
