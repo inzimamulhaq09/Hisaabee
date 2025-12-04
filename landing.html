@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hisaabee - Smart Finance Tracking</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/utils.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* Landing Page Specific Styles */
+        .landing-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .hero {
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: var(--gradient-primary);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 2rem;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: transform 0.2s;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="landing-container">
+        <header class="hero">
+            <h1>Hisaabee</h1>
+            <p>Your offline-first personal finance companion.</p>
+        </header>
+
+        <section class="features">
+            <div class="feature-card">
+                <i class="ph ph-wifi-slash" style="font-size: 2rem; color: var(--primary-color);"></i>
+                <h3>Offline First</h3>
+                <p>Works completely offline. Your data never leaves your device.</p>
+            </div>
+            <div class="feature-card">
+                <i class="ph ph-chart-pie-slice" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                <h3>Smart Tracking</h3>
+                <p>Track income, expenses, and transfers with ease.</p>
+            </div>
+            <div class="feature-card">
+                <i class="ph ph-download-simple" style="font-size: 2rem; color: var(--success-color);"></i>
+                <h3>Export Data</h3>
+                <p>Download your transactions as CSV anytime.</p>
+            </div>
+        </section>
+
+        <div class="actions">
+            <a href="index.html" class="cta-button">Open App</a>
+            <button id="install-btn" class="cta-button"
+                style="display: none; background: var(--secondary-color); margin-left: 1rem;">Install App</button>
+        </div>
+    </div>
+
+    <script>
+        // PWA Install Logic
+        let deferredPrompt;
+        const installBtn = document.getElementById('install-btn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'inline-block';
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to the install prompt: ${outcome}`);
+                deferredPrompt = null;
+                installBtn.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>
